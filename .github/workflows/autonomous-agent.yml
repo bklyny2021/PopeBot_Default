@@ -1,0 +1,79 @@
+name: 🤖 Autonomous Agent - Popebot Style
+
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: 'Job ID'
+        required: true
+      task:
+        description: 'Task to execute'
+        required: true
+      user_id:
+        description: 'User ID'
+        required: false
+        default: 'github-actions'
+
+jobs:
+  execute:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+        token: ${{ secrets.GITHUB_TOKEN }}
+    
+    - name: Setup Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    
+    - name: Install dependencies
+      run: pip install -r agent/requirements.txt
+    
+    - name: Configure Git
+      run: |
+        git config user.name "🤖 Autonomous Agent"
+        git config user.email "agent@example.com"
+    
+    - name: Execute Job
+      id: execution
+      env:
+        JOB_ID: ${{ github.event.inputs.job_id }}
+        TASK: ${{ github.event.inputs.task }}
+        USER_ID: ${{ github.event.inputs.user_id }}
+        AGENT_API_KEY: ${{ secrets.AGENT_API_KEY }}
+      run: |
+        python agent/job_runner.py
+        echo "status=completed" >> $GITHUB_OUTPUT
+    
+    - name: Commit changes
+      run: |
+        git add -A
+        git diff --staged --quiet || git commit -m "🤖 Job: ${{ github.event.inputs.job_id }}"
+    
+    - name: Create Pull Request
+      uses: peter-evans/create-pull-request@v6
+      with:
+        token: ${{ secrets.GITHUB_TOKEN }}
+        commit-message: "🤖 Completed: ${{ github.event.inputs.job_id }}"
+        title: "🤖 Job Result: ${{ github.event.inputs.job_id }}"
+        body: |
+          ## Autonomous Agent Job Complete
+          
+          **Job ID:** ${{ github.event.inputs.job_id }}
+          **Task:** ${{ github.event.inputs.task }}
+          **User:** ${{ github.event.inputs.user_id }}
+          
+          ### Changes
+          Check the files changed tab for details.
+          
+          ### Logs
+          See `jobs/logs/${{ github.event.inputs.job_id }}.log.json` for detailed execution logs.
+        branch: agent/${{ github.event.inputs.job_id }}
+        delete-branch: true

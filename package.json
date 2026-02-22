@@ -1,0 +1,16 @@
+{
+  "name": "popebot",
+  "version": "1.0.0",
+  "description": "Autonomous AI Agent based on Popebot architecture",
+  "main": "api_server.py",
+  "scripts": {
+    "setup": "python3 scripts/setup.py",
+    "start": "python3 api_server.py",
+    "telegram": "python3 telegram_handler.py",
+    "test": "python3 -m pytest tests/",
+    "analyze": "python3 agent/self_analyzer.py"
+  },
+  "keywords": ["ai", "autonomous", "agent", "github-actions"],
+  "author": "Your Name",
+  "license": "MIT"
+}

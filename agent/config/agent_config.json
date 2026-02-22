@@ -1,0 +1,38 @@
+{
+  "name": "PopeBot",
+  "description": "Autonomous AI Agent based on Popebot architecture",
+  "version": "1.0.0",
+  "capabilities": [
+    "task_planning",
+    "job_execution",
+    "self_improvement",
+    "github_integration",
+    "telegram_integration"
+  ],
+  "settings": {
+    "require_plan_approval": true,
+    "max_concurrent_jobs": 3,
+    "auto_merge_prs": false,
+    "job_timeout_minutes": 30
+  },
+  "allowed_paths": [
+    "agent/",
+    "docs/",
+    "tools/",
+    "scripts/",
+    "tests/",
+    "jobs/",
+    ".github/"
+  ],
+  "blocked_paths": [
+    ".env",
+    ".git/",
+    "secrets/",
+    "llm_secrets/"
+  ],
+  "pricing": {
+    "model": "OLLAMA",
+    "local": true,
+    "cloud_api": false
+  }
+}
